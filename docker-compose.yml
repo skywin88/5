@@ -1,0 +1,158 @@
+# RapPhim WareHouse - chay ca hai tang bang Docker.
+#
+# Cong 8080 tren homelab da co ZCloud dung roi, nen backend duoc dua ra ngoai o 7101,
+# web o 7100. Ben trong mang cua Docker chung van nghe 8080 va 3000 nhu binh thuong.
+#
+#   docker compose up -d --build
+#
+# Cac gia tri thay doi theo may dat trong tep .env dat canh tep nay (xem .env.example).
+
+services:
+  # Bo phan giai ten mien rieng, xem Corefile de biet vi sao can.
+  dns:
+    image: coredns/coredns:1.14.7
+    container_name: rapphim-dns
+    restart: unless-stopped
+    mem_limit: 64m
+    command: ["-conf", "/Corefile"]
+    volumes:
+      - ./Corefile:/Corefile:ro
+    networks:
+      rapphim:
+        ipv4_address: 172.29.0.53
+
+  backend:
+    build:
+      context: ./backend
+    image: rapphim-backend:latest
+    container_name: rapphim-backend
+    restart: unless-stopped
+    mem_limit: ${BACKEND_MEM_LIMIT:-1g}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-7101}:8080"
+    environment:
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx640m}
+
+      # Dia chi cua frontend nhin tu trinh duyet - thieu cai nay thi trinh duyet chan
+      # moi loi goi API vi khac goc.
+      RAPPHIM_CORS_ORIGINS: ${PUBLIC_WEB_URL:-http://localhost:7100}
+      RAPPHIM_TRUSTED_PROXIES: ${RAPPHIM_TRUSTED_PROXIES:-}
+      ANTI_DEVTOOLS_WHITELIST_IPS: ${ANTI_DEVTOOLS_WHITELIST_IPS:-}
+
+      # Kho phim rieng. De trong thi nguon homelab tu tat, phan con lai van chay.
+      ZCLOUD_API_KEY: ${ZCLOUD_API_KEY:-}
+      ZCLOUD_PASSWORD: ${ZCLOUD_PASSWORD:-}
+      ZCLOUD_PREFIX: ${ZCLOUD_PREFIX:-}
+      # Tu trong container, "localhost" la chinh container do - phai goi qua dia chi
+      # cua may chu.
+      RAPPHIM_ZCLOUD_BASE_URL: ${ZCLOUD_BASE_URL:-http://host.docker.internal:8080}
+
+      # Metadata cho file NFO. Thieu thi cac endpoint TMDB tra 503, phan con lai chay.
+      TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      # De trong thi goi thang TMDB. ISP chan thi tro qua Cloudflare Worker proxy
+      # (xem tmdb-proxy/README.md): dat TMDB_BASE_URL=.../3 va TMDB_IMAGE_BASE_URL=.../t/p
+      TMDB_BASE_URL: ${TMDB_BASE_URL:-}
+      TMDB_IMAGE_BASE_URL: ${TMDB_IMAGE_BASE_URL:-}
+
+      # Trang quan tri: de trong thi chi xem duoc, khong sua duoc nguon.
+      RAPPHIM_ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      RAPPHIM_ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      RAPPHIM_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RAPPHIM_SOURCES_FILE: /app/data/custom-sources.json
+
+      # Xac minh Cloudflare Turnstile & Dang nhap Google (tuy chon, co the dat tren trang quan tri).
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+
+      # Khoa tro ly AI Gemini (tuy chon, co the dat tren trang quan tri).
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+
+      # May chu STUN/TURN cho voice WebRTC khi nguoi dung khac mang NAT/4G (tuy chon).
+      RAPPHIM_STUN_URLS: ${RAPPHIM_STUN_URLS:-}
+      RAPPHIM_TURN_URLS: ${RAPPHIM_TURN_URLS:-}
+      RAPPHIM_TURN_USER: ${RAPPHIM_TURN_USER:-}
+      RAPPHIM_TURN_CREDENTIAL: ${RAPPHIM_TURN_CREDENTIAL:-}
+
+      # Phan he Phim 18+ (/phim18) & Ha tang PostgreSQL/Redis/R2/Worker.
+      RAPPHIM_ADULT_INFRA_ENABLED: ${RAPPHIM_ADULT_INFRA_ENABLED:-false}
+      POSTGRES_URL: ${POSTGRES_URL:-jdbc:postgresql://postgres:5432/rapphim_adult}
+      POSTGRES_USER: ${POSTGRES_USER:-rapphim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      ADULT_GATE_SECRET: ${ADULT_GATE_SECRET:-}
+      ADULT_KYC_ENCRYPTION_KEY: ${ADULT_KYC_ENCRYPTION_KEY:-}
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:-}
+      ADULT_NEUTRAL_EXIT_URL: ${ADULT_NEUTRAL_EXIT_URL:-/phimhay}
+      ADULT_R2_ENDPOINT: ${ADULT_R2_ENDPOINT:-}
+      ADULT_R2_BUCKET: ${ADULT_R2_BUCKET:-helloworld}
+      ADULT_R2_PUBLIC_DOMAIN: ${ADULT_R2_PUBLIC_DOMAIN:-}
+      ADULT_R2_ACCESS_KEY: ${ADULT_R2_ACCESS_KEY:-}
+      ADULT_R2_SECRET_KEY: ${ADULT_R2_SECRET_KEY:-}
+      ADULT_HLS_SEGMENT_EXT: ${ADULT_HLS_SEGMENT_EXT:-jpg}
+      ADULT_HLS_SEGMENT_SECONDS: ${ADULT_HLS_SEGMENT_SECONDS:-2}
+      ADULT_HLS_TARGET_HEIGHT: ${ADULT_HLS_TARGET_HEIGHT:-1080}
+    volumes:
+      # Nguon tu them phai song qua lan dung lai container, neu khong thi dung lai
+      # anh moi la mat sach.
+      - rapphim-data:/app/data
+    # Dung bo phan giai rieng o tren. Phai ghi bang dia chi IP: Docker khong nhan ten
+    # dich vu o muc nay.
+    dns:
+      - 172.29.0.53
+    depends_on:
+      - dns
+    extra_hosts:
+      # Cho phep goi nguoc ve dich vu dang chay tren chinh may chu (ZCloud).
+      - "host.docker.internal:host-gateway"
+    networks:
+      - rapphim
+
+  web:
+    build:
+      context: ./frontend
+    image: rapphim-web:latest
+    container_name: rapphim-web
+    restart: unless-stopped
+    mem_limit: ${WEB_MEM_LIMIT:-512m}
+    ports:
+      - "${WEB_PORT:-7100}:3000"
+    environment:
+      # Dia chi duy nhat ma frontend can. Trinh duyet khong dung toi no: moi loi goi
+      # deu di qua route handler cua chinh ung dung Next.
+      API_INTERNAL_URL: http://backend:8080
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:7100}
+      NEXT_PUBLIC_SITE_URL: ${PUBLIC_WEB_URL:-http://localhost:7100}
+      VIEWER_SESSION_SECRET: ${VIEWER_SESSION_SECRET:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+      OPAQUE_URL_SECRET: ${OPAQUE_URL_SECRET:-}
+      TMDB_BASE_URL: ${TMDB_BASE_URL:-}
+      TMDB_IMAGE_BASE_URL: ${TMDB_IMAGE_BASE_URL:-}
+    dns:
+      - 172.29.0.53
+    depends_on:
+      - backend
+      - dns
+    networks:
+      - rapphim
+
+  # Dich vu thuyet minh (dub) da tat: ML nang (PaddleOCR ONNX + ffmpeg + TTS) qua suc
+  # homelab hien tai. Ma nguon van con o thu muc dub/ va tang giao dien; muon bat lai:
+  # them lai service nay + dat DUB_INTERNAL_URL cho web + bat co NEXT_PUBLIC_DUB_ENABLED.
+  # Ha tang Postgres/Redis/Worker cho /phim18 nam o docker-compose.adult.yml de tranh xung dot khi gop (-f docker-compose.adult.yml).
+
+volumes:
+  rapphim-data:
+
+networks:
+  rapphim:
+    driver: bridge
+    # Dat dai co dinh de gan duoc dia chi tinh cho bo phan giai. Cac dai 172.17 den
+    # 172.23 tren may nay da co du an khac dung.
+    ipam:
+      config:
+        - subnet: 172.29.0.0/16

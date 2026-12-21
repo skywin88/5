@@ -1,0 +1,106 @@
+# Compose mo rong cho phan he Phim 18+ (PostgreSQL 16 + Redis 7 + VPS Worker FFmpeg).
+# Dung kem voi file chinh:
+#   docker compose -f docker-compose.yml -f docker-compose.adult.yml up -d
+# Khi KHONG chay file nay, site xem phim chinh van chay doc lap voi JSON + Caffeine.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rapphim-postgres
+    restart: unless-stopped
+    mem_limit: ${POSTGRES_MEM_LIMIT:-512m}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rapphim_adult}
+      POSTGRES_USER: ${POSTGRES_USER:-rapphim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - rapphim-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rapphim} -d ${POSTGRES_DB:-rapphim_adult}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rapphim
+
+  redis:
+    image: redis:7-alpine
+    container_name: rapphim-redis
+    restart: unless-stopped
+    mem_limit: ${REDIS_MEM_LIMIT:-384m}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
+    command:
+      [
+        "sh",
+        "-c",
+        "if [ -n \"$$REDIS_PASSWORD\" ]; then exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass \"$$REDIS_PASSWORD\"; else exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru; fi",
+      ]
+    volumes:
+      - rapphim-redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - rapphim
+
+  backend:
+    environment:
+      RAPPHIM_ADULT_INFRA_ENABLED: ${RAPPHIM_ADULT_INFRA_ENABLED:-true}
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-rapphim_adult}
+      POSTGRES_DB: ${POSTGRES_DB:-rapphim_adult}
+      POSTGRES_USER: ${POSTGRES_USER:-rapphim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_MAX_POOL_SIZE: ${POSTGRES_MAX_POOL_SIZE:-10}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      ADULT_GATE_SECRET: ${ADULT_GATE_SECRET:-}
+      ADULT_KYC_ENCRYPTION_KEY: ${ADULT_KYC_ENCRYPTION_KEY:-}
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:-}
+      ADULT_NEUTRAL_EXIT_URL: ${ADULT_NEUTRAL_EXIT_URL:-/phimhay}
+      ADULT_R2_ENDPOINT: ${ADULT_R2_ENDPOINT:-}
+      ADULT_R2_BUCKET: ${ADULT_R2_BUCKET:-helloworld}
+      ADULT_R2_PUBLIC_DOMAIN: ${ADULT_R2_PUBLIC_DOMAIN:-}
+      ADULT_R2_ACCESS_KEY: ${ADULT_R2_ACCESS_KEY:-}
+      ADULT_R2_SECRET_KEY: ${ADULT_R2_SECRET_KEY:-}
+      ADULT_R2_PRIVATE_PREFIX: ${ADULT_R2_PRIVATE_PREFIX:-adult-private}
+      ADULT_R2_KYC_PREFIX: ${ADULT_R2_KYC_PREFIX:-adult-kyc}
+      ADULT_R2_PUBLIC_PREFIX: ${ADULT_R2_PUBLIC_PREFIX:-adult-public}
+      ADULT_HLS_SEGMENT_EXT: ${ADULT_HLS_SEGMENT_EXT:-jpg}
+      ADULT_HLS_SEGMENT_SECONDS: ${ADULT_HLS_SEGMENT_SECONDS:-2}
+      ADULT_HLS_TARGET_HEIGHT: ${ADULT_HLS_TARGET_HEIGHT:-1080}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  adult-worker:
+    build:
+      context: ./worker
+    image: ghcr.io/nguyenquocanhz/rapphim-adult-worker:${TAG:-latest}
+    container_name: rapphim-adult-worker
+    restart: unless-stopped
+    mem_limit: ${WORKER_MEM_LIMIT:-1536m}
+    environment:
+      BACKEND_INTERNAL_URL: ${WORKER_BACKEND_URL:-http://backend:8080}
+      WORKER_SHARED_SECRET: ${WORKER_SHARED_SECRET:-}
+      ADULT_R2_ENDPOINT: ${ADULT_R2_ENDPOINT:-}
+      ADULT_R2_BUCKET: ${ADULT_R2_BUCKET:-helloworld}
+      ADULT_R2_ACCESS_KEY: ${ADULT_R2_ACCESS_KEY:-}
+      ADULT_R2_SECRET_KEY: ${ADULT_R2_SECRET_KEY:-}
+      ADULT_HLS_SEGMENT_EXT: ${ADULT_HLS_SEGMENT_EXT:-jpg}
+      ADULT_HLS_SEGMENT_SECONDS: ${ADULT_HLS_SEGMENT_SECONDS:-2}
+      ADULT_HLS_TARGET_HEIGHT: ${ADULT_HLS_TARGET_HEIGHT:-1080}
+    depends_on:
+      - backend
+    networks:
+      - rapphim
+
+volumes:
+  rapphim-pgdata:
+  rapphim-redisdata:

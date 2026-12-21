@@ -1,0 +1,402 @@
+/* Lucian UX/UI Prompt #040, #039, #184, #228, #257, #403 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+
+/* Lucian #040: Expanding admin side rail */
+.u040-admin-rail {
+  width: 76px;
+  transition: width 0.45s var(--ux-spring), background 0.25s var(--ux-ease);
+}
+
+.u040-admin-rail.is-wide {
+  width: 276px;
+}
+
+.u040-admin-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 16px;
+  border-radius: 13px;
+  transition: background 0.2s var(--ux-ease), color 0.2s var(--ux-ease), opacity 0.2s;
+}
+
+.u040-admin-item[aria-current="page"] {
+  background: var(--ux-accent-soft);
+  color: var(--ux-ink);
+}
+
+.u040-admin-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 10px;
+  bottom: 10px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: var(--ux-grad);
+}
+
+.u040-admin-label {
+  opacity: 0;
+  transform: translateX(-6px);
+  white-space: nowrap;
+  transition: opacity 0.2s var(--ux-ease), transform 0.4s var(--ux-spring);
+}
+
+.u040-admin-rail.is-wide .u040-admin-label {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(40ms + var(--i, 0) * 25ms);
+}
+
+/* Lucian #184: Role Permission Matrix */
+.u184-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.u184-matrix th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ux-ink-3);
+  text-align: center;
+  padding: 0 6px 8px;
+}
+
+.u184-matrix th:first-child {
+  text-align: left;
+  padding-left: 10px;
+}
+
+.u184-matrix td {
+  border-top: 1px solid var(--ux-line);
+  padding: 9px 6px;
+  text-align: center;
+}
+
+.u184-matrix td:first-child {
+  text-align: left;
+  padding-left: 10px;
+}
+
+.u184-cell {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--ux-line-2);
+  background: var(--ux-surface-2);
+  color: var(--ux-ink-3);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.2s var(--ux-ease), color 0.2s var(--ux-ease), transform 0.3s var(--ux-spring), border-color 0.2s;
+}
+
+.u184-cell:hover:not(:disabled) {
+  border-color: var(--ux-accent);
+  transform: scale(1.06);
+}
+
+.u184-cell[aria-pressed="true"] {
+  background: rgba(126, 232, 192, 0.16);
+  color: var(--ux-mint);
+  border-color: rgba(126, 232, 192, 0.45);
+}
+
+html.light .u184-cell[aria-pressed="true"] {
+  background: #dfe9d6;
+  color: #2f572a;
+  border-color: rgba(47, 87, 42, 0.3);
+}
+
+.u184-cell:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  opacity: 0.65;
+}
+
+/* Lucian #039, #228 & #403: Admin Auth Gate */
+.u039-admin-tabs {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ux-page);
+  box-shadow: 0 0 0 1px var(--ux-line);
+}
+
+.u039-admin-pill {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: var(--w, 140px);
+  border-radius: 999px;
+  background: var(--ux-ink);
+  transform: translateX(var(--x, 4px));
+  transition: transform 0.48s var(--ux-spring), width 0.48s var(--ux-spring);
+}
+
+.u039-admin-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 38px;
+  border: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ux-ink-2);
+  white-space: nowrap;
+  transition: color 0.28s var(--ux-ease);
+}
+
+.u039-admin-tab[aria-selected="true"] {
+  color: var(--ux-page);
+}
+
+.u228-admin-card {
+  border-radius: 24px;
+  padding: 1.5px;
+  background: color-mix(in srgb, var(--ux-ink) 14%, var(--ux-line-2));
+  box-shadow: 0 28px 80px -16px rgba(0, 0, 0, 0.78);
+}
+
+.u228-admin-inner {
+  border-radius: 22.5px;
+  background: color-mix(in srgb, var(--ux-surface) 95%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.u403-admin-field {
+  position: relative;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--ux-page);
+  box-shadow: inset 0 0 0 1px var(--ux-line-2);
+  transition: box-shadow 0.2s var(--ux-ease);
+}
+
+.u403-admin-field.is-focused {
+  box-shadow: inset 0 0 0 1.5px var(--ux-accent), 0 0 0 4px var(--ux-accent-soft);
+}
+
+.u403-admin-field.is-error {
+  box-shadow: inset 0 0 0 1.5px var(--ux-danger);
+  animation: u403-admin-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes u403-admin-shake {
+  15% { transform: translateX(-6px); }
+  35% { transform: translateX(5px); }
+  55% { transform: translateX(-4px); }
+  75% { transform: translateX(2px); }
+}
+
+.u403-admin-field label {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  font-size: 13.5px;
+  color: var(--ux-ink-3);
+  transform-origin: left top;
+  pointer-events: none;
+  transition: transform 0.35s var(--ux-spring), color 0.2s var(--ux-ease);
+}
+
+.u403-admin-field.is-up label {
+  transform: translateY(-10px) scale(0.76);
+  color: var(--ux-ink-2);
+}
+
+.u403-admin-field.is-focused label {
+  color: var(--ux-accent);
+}
+
+.u403-admin-field input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  padding: 21px 14px 6px;
+  font-size: 14px;
+  color: var(--ux-ink);
+  outline: none;
+}
+
+/* Lucian #257: Drag-to-resize responsive preview */
+.u257 {
+  position: relative;
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--ux-surface-2);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 24px 52px -28px var(--ux-shadow-strong);
+  color: var(--ux-ink);
+}
+
+.u257-tb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.u257-sg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--ux-surface);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+}
+
+.u257-dv {
+  width: 34px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ux-ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.u257-dv[aria-pressed="true"] {
+  background: var(--ux-ink);
+  color: var(--ux-surface);
+}
+
+.u257-dv svg {
+  width: 15px;
+  height: 15px;
+}
+
+.u257-px {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--ux-surface);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.u257-ru {
+  position: relative;
+  height: 18px;
+  margin: 0 14px 4px;
+}
+
+.u257-ru i {
+  position: absolute;
+  top: 0;
+  height: 16px;
+  border-left: 1.5px solid var(--ux-ink-3);
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ux-ink-3);
+  padding-left: 3px;
+  line-height: 10px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.u257-ru i.is-flash {
+  animation: u257-fl 0.7s ease;
+}
+
+@keyframes u257-fl {
+  30% {
+    color: var(--ux-accent);
+    border-color: var(--ux-accent);
+    transform: scaleY(1.3);
+  }
+}
+
+.u257-st {
+  position: relative;
+  margin: 0 14px 14px;
+  height: 560px;
+}
+
+.u257-fr {
+  position: relative;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 12px 24px -16px var(--ux-shadow-strong);
+  overflow-y: auto;
+  overflow-x: hidden;
+  container-type: inline-size;
+  transition: width 0.5s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+.u257-fr.is-drag {
+  transition: none;
+}
+
+.u257-hd {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 48px;
+  margin: -24px 0 0 3px;
+  border-radius: 7px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 2px 8px -2px var(--ux-shadow-strong);
+  cursor: ew-resize;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  transition: left 0.5s cubic-bezier(0.3, 1.1, 0.4, 1), border-color 0.2s;
+  z-index: 20;
+}
+
+.u257-hd:hover {
+  box-shadow: 0 0 0 1.5px var(--ux-accent), 0 4px 12px -2px var(--ux-shadow-strong);
+}
+
+.u257-hd.is-drag {
+  transition: none;
+}
+
+.u257-hd::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-left: 1.5px solid var(--ux-ink-3);
+  border-right: 1.5px solid var(--ux-ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u040-admin-rail,
+  .u040-admin-label,
+  .u184-cell,
+  .u039-admin-pill,
+  .u403-admin-field,
+  .u403-admin-field label,
+  .u257-fr,
+  .u257-hd {
+    transition: none !important;
+    animation: none !important;
+  }
+  .u257-ru i.is-flash {
+    animation: none !important;
+  }
+}

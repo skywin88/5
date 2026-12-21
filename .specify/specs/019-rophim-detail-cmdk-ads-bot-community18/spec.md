@@ -1,0 +1,15 @@
+# Spec 019 — RoPhim Detail Clone, Cmd-K Search, Ads Live Preview, Dual Specialist Bots, Community 18+ Collage, Preview Cleanup & Profile Badges
+
+## Goals
+1. **Preview cleanup + instant mobile `/phim18` preview:** Remove YouTube/trailer hover preview from main-site movie cards ONLY (keep `HeroVideoBackdrop`, `WebIntroOverlay`, and `/phim18` previews). Eliminate Android/MSE delay on `/phim18` cards (`adultPreviewMobileMode` default `"glide"`, lower delay clamp, MSE HLS warmup, early preconnect, relaxed drag-cancel).
+2. **`/phim18/tai-khoan` header sync & dual `VIP`/`MOD` badges:** Align `/phim18/tai-khoan` header with `/ho-so` (`relative z-10`, `size={88}`, wing margins, `h-44 sm:h-56`, `RoleBadgePill` + `SUPERVIP` + status pill). Render BOTH `VIP`/`SUPERVIP` and `MOD` badges inside `UserActionPopover` and wire `vipActive`/`communityRole` across backend DTOs and all 13 call sites.
+3. **Dual specialist `@vuaphimbot`:** Fix all 5 root bugs (`steps[]` parser, `movieContext` payload, `errorCode`/`remainingQuota`/`ttlHours`, no quota charge on error/missing key, clear fallback badge + 30s timeout). Main-site bot specializes in public catalog (genres, countries, years 1900–2100, audio types, `most_viewed`/`tmdb`, `trending(type, window)`, `short-dramas`, `anime`, `related`, user watch/search signals). `/phim18` bot specializes strictly in `/phim18` catalog (`AdultDiscoveryService`) with zero cross-leakage.
+4. **Top 10 standalone chamfered poster clone:** Move `bg-surface border top10-chamfer cardFrameClass` off `<article>` onto the poster wrapper so the italic gold rank numeral + title/origin/`year · badge` sit directly on the dark page background.
+5. **RoPhim movie detail (`/phim/[slug]`) & `rapphim.vip` Cmd-K Search:** Redesign `MovieInfoClient` with full-bleed backdrop + overlapping dark card + `Xem Ngay` gold action bar + tabs (`Tập phim | Gallery | Diễn viên | Đề xuất`) + `Các bản chiếu`. Upgrade `QuickSearchModal` / `SearchBox` to centered blurred command palette (`TOP PHIM TUẦN`, live mini-poster rows, keyboard nav + `↵`, `ESC`, `×`) and align `/tim-kiem`.
+6. **RoPhim-style Ads placements & Admin Live Preview:** Add presets (`hero_native`, `topic_native`, `sponsor_row`, `card_corner`, `mid_leaderboard`, `mid_double`, `bottom_double`, `catfish_bottom` with `×` close button, responsive without tablet overflow) and an interactive Desktop/Mobile live-preview resizer inside `AdEditorDrawer`.
+7. **Community 18+ Facebook-style feed & `/phim18/tim-kiem`:** Multi-image upload (up to 10 images/post, 5MB/image, JPG/PNG/WEBP/GIF via R2/`adult-private-fallback`), 1+3+`+N` collage grid + lightbox, 2-level comments (`parentId`), likes, pagination, author/Mod delete tab. Fix Enter-to-search on `/phim18` and add dedicated `/phim18/tim-kiem` results page.
+
+## Non-goals / Safety
+- Never commit/print secrets (`.env`, Gemini key, R2 keys).
+- Never mix `/phim18` data into normal bot or public catalog responses.
+- Keep `HeroVideoBackdrop` and `WebIntroOverlay` YouTube embeds untouched.

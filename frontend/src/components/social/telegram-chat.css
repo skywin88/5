@@ -1,0 +1,486 @@
+/*
+ * Giao dien Telegram Web A dung chung cho VuaPhim Chat (/cong-dong, /ban-be, /phim18/cong-dong).
+ * 100% dung semantic tokens cua VuaPhim (--canvas, --surface, --surface-hover, --fg, --muted, --brand, --brand-fg, --border, --ux-*).
+ * Ho tro day du Dark Obsidian-Gold, Midnight Slate va Light Mode.
+ */
+
+:root {
+  --tg-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --tg-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tg-top-offset: 0px;
+}
+
+/* Nen hoa tiet dien anh mo kieu Telegram (ro rang, tinh te, khong gay roi mat) */
+.tg-wallpaper {
+  position: relative;
+  background-color: var(--canvas);
+  isolation: isolate;
+}
+
+.tg-wallpaper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='18' y='20' width='40' height='30' rx='5'/%3E%3Cpath d='M18 30h40M29 20l-5 10M44 20l-5 10'/%3E%3Ccircle cx='146' cy='42' r='16'/%3E%3Ccircle cx='146' cy='42' r='4'/%3E%3Cpath d='M146 26v5M146 53v5M130 42h5M157 42h5'/%3E%3Cpath d='M92 98l22 12-22 12z'/%3E%3Crect x='26' y='140' width='34' height='26' rx='6'/%3E%3Cpath d='M33 140v-5h20v5M37 153h12'/%3E%3Cpath d='M162 134l5 11 12 1-9 8 2.5 11.5-10.5-6-10.5 6 2.5-11.5-9-8 12-1z'/%3E%3Ccircle cx='96' cy='182' r='11'/%3E%3Cpath d='M92 182l3 3 5-6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+html.light .tg-wallpaper::before {
+  opacity: 0.11;
+  filter: saturate(0.8) brightness(0.65);
+}
+
+.tg-wallpaper > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Khung ung dung Telegram Web A (PC 2 cot noi / Mobile stack) */
+.tg-shell {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: calc(100dvh - var(--tg-top-offset, 0px) - 5.25rem - env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--canvas);
+}
+
+@media (min-width: 1024px) {
+  .tg-shell {
+    height: calc(100dvh - 1.5rem);
+    min-height: 600px;
+    border-radius: 1.25rem;
+    border: 1px solid var(--border);
+  }
+}
+
+/* Cot trai: floating rounded sidebar card kieu Telegram Web A */
+.tg-sidebar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--surface);
+  transition: transform 320ms var(--tg-ease), opacity 220ms ease;
+}
+
+@media (min-width: 1024px) {
+  .tg-sidebar {
+    display: flex;
+    width: 356px;
+    min-width: 336px;
+    flex-shrink: 0;
+    height: calc(100% - 20px);
+    margin: 10px 0 10px 10px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
+  }
+
+  .tg-chat-pane {
+    display: flex;
+  }
+}
+
+/* Chuyen doi sidebar / chat tren mobile & tablet (<1024px), ghi de unlayered flex */
+@media (max-width: 1023.98px) {
+  .tg-sidebar.is-hidden-mobile {
+    display: none;
+  }
+
+  .tg-chat-pane.is-closed-mobile {
+    display: none;
+  }
+
+  .tg-chat-pane.is-open-mobile {
+    display: flex;
+  }
+}
+
+/* Search pill dau sidebar */
+.tg-search-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-color: var(--surface-hover);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.tg-search-pill:focus-within {
+  border-color: var(--brand);
+  background-color: var(--canvas);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+/* Dong hoi thoai / chu de kieu Telegram */
+.tg-chat-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 66px;
+  padding: 9px 12px 9px 13px;
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 150ms ease, transform 140ms var(--tg-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tg-chat-row:hover {
+    background-color: color-mix(in srgb, var(--fg) 7%, transparent);
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.tg-chat-row:active {
+  transform: scale(0.975);
+}
+
+.tg-chat-row.is-active {
+  background-color: var(--brand);
+  color: var(--brand-fg);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--brand) 75%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tg-chat-row.is-active:hover {
+    background-color: color-mix(in srgb, var(--brand) 92%, white);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tg-chat-row.is-active .tg-row-muted {
+  color: color-mix(in srgb, var(--brand-fg) 78%, transparent);
+}
+
+.tg-chat-row.is-active .tg-row-badge {
+  background-color: var(--brand-fg);
+  color: var(--brand);
+}
+
+/* Nut tron FAB tao chu de / cuoc tro chuyen moi */
+.tg-fab {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  border: none;
+  background-color: var(--brand);
+  color: var(--brand-fg);
+  box-shadow: 0 10px 26px -6px color-mix(in srgb, var(--brand) 65%, transparent);
+  cursor: pointer;
+  transition: transform 180ms var(--tg-ease), filter 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tg-fab:hover {
+    transform: translate3d(0, -2px, 0) scale(1.05);
+    filter: brightness(1.06);
+  }
+}
+
+.tg-fab:active {
+  transform: scale(0.92);
+}
+
+/* Cot phai: Khung chat Telegram voi header/composer pill NOI DE len feed */
+.tg-chat-pane {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  will-change: transform;
+  transition: transform 320ms var(--tg-ease);
+}
+
+.tg-chat-column {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 780px;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Header pill NOI (absolute de len feed cuon ben duoi) */
+.tg-header-wrap {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.tg-glass-header {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.58);
+}
+
+.tg-inchat-search {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+  animation: tg-msg-pop-kf 180ms var(--tg-ease-out) both;
+}
+
+/* Composer pill NOI o day */
+.tg-composer-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.tg-glass-composer {
+  pointer-events: auto;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+  transition: transform 180ms var(--tg-ease-out);
+}
+
+/* Stream tin nhan cuon chui ben duoi ca header pill & composer pill */
+.tg-feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 78px 12px 92px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 640px) {
+  .tg-feed {
+    padding: 80px 18px 94px;
+  }
+}
+
+/* Date pill noi giua feed */
+.tg-date-pill {
+  align-self: center;
+  margin: 8px 0;
+  padding: 4px 13px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--fg);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* Bong bong tin nhan Telegram */
+@keyframes tg-msg-pop-kf {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tg-bubble-wrap {
+  display: flex;
+  gap: 8px;
+  max-width: 88%;
+  animation: tg-msg-pop-kf 240ms var(--tg-ease) both;
+}
+
+@media (min-width: 640px) {
+  .tg-bubble-wrap {
+    max-width: 78%;
+  }
+}
+
+.tg-bubble-wrap.is-in {
+  align-self: flex-start;
+  transform-origin: bottom left;
+}
+
+.tg-bubble-wrap.is-out {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  transform-origin: bottom right;
+}
+
+.tg-bubble-in {
+  position: relative;
+  border-radius: 18px;
+  border-bottom-left-radius: 5px;
+  background-color: color-mix(in srgb, var(--surface-hover) 95%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent);
+  color: var(--fg);
+  box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.34);
+}
+
+.tg-bubble-out {
+  position: relative;
+  border-radius: 18px;
+  border-bottom-right-radius: 5px;
+  background-color: var(--brand);
+  color: var(--brand-fg);
+  box-shadow: 0 5px 16px -4px color-mix(in srgb, var(--brand) 65%, transparent);
+}
+
+.tg-bubble-out .tg-bubble-muted {
+  color: color-mix(in srgb, var(--brand-fg) 76%, transparent);
+}
+
+/* Nut tron cuon xuong cuoi */
+.tg-scroll-fab {
+  position: absolute;
+  right: 16px;
+  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--fg);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55);
+  transition: transform 200ms var(--tg-ease), opacity 180ms ease;
+}
+
+.tg-scroll-fab:active {
+  transform: scale(0.9);
+}
+
+/* Lop cu chi vuot canh trai 1:1 tren mobile (ghi transform truc tiep len ref, tat transition khi keo) */
+.tg-swipe-pane {
+  will-change: transform;
+  transition: transform 320ms var(--tg-ease);
+}
+
+.tg-swipe-pane[data-swiping="true"] {
+  transition: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Menu ngu canh noi (long-press mobile / right-click PC) */
+.tg-context-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 200px;
+  max-width: min(280px, calc(100vw - 16px));
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
+  color: var(--fg);
+  animation: tg-msg-pop-kf 170ms var(--tg-ease-out) both;
+}
+
+/* The chia se phim nho an toan trong tin nhan */
+.tg-movie-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
+  background-color: color-mix(in srgb, var(--canvas) 45%, var(--surface-strong));
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 150ms var(--tg-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tg-movie-card:hover {
+    border-color: var(--brand);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.tg-composer-vv {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-sidebar,
+  .tg-chat-pane,
+  .tg-swipe-pane,
+  .tg-glass-composer,
+  .tg-chat-row,
+  .tg-fab,
+  .tg-scroll-fab,
+  .tg-movie-card {
+    transition: none;
+  }
+
+  .tg-bubble-wrap,
+  .tg-inchat-search,
+  .tg-context-menu {
+    animation: none;
+  }
+}

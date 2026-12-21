@@ -1,0 +1,157 @@
+server:
+  port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/plain,text/vtt,text/html,text/css,application/javascript,image/svg+xml,application/vnd.apple.mpegurl
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: rapphim-warehouse
+  autoconfigure:
+    # Tat tu dong cau hinh JDBC/Flyway/Redis mac dinh de site chinh JSON/Caffeine
+    # khong doi DB/Redis khi boot. AdultInfraConfig se tu tao bean khi bat co.
+    exclude:
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration
+      - org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration
+      - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.DataRedisReactiveAutoConfiguration
+      - org.springframework.boot.data.redis.autoconfigure.DataRedisRepositoriesAutoConfiguration
+  jackson:
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 1024MB
+      max-request-size: 1050MB
+      file-size-threshold: 2MB
+
+rapphim:
+  cors:
+    # Chay bang Docker thi frontend khong con o localhost:3000 nua, nen dia chi duoc
+    # phep phai doi duoc tu ben ngoai.
+    allowed-origins: ${RAPPHIM_CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  provider:
+    connect-timeout: 5s
+    read-timeout: 20s
+    kkphim:
+      base-url: https://phimapi.com
+      cdn-image: https://phimimg.com
+    nguonc:
+      base-url: https://phim.nguonc.com
+      cdn-image: ""
+    vsmov:
+      base-url: https://vsmov.com
+      # Anh cua VSMOV la URL tuyet doi nen khong can goc CDN.
+      cdn-image: ""
+
+  # TheMovieDB: nguon metadata de sinh file NFO cho Kodi / Jellyfin / Emby.
+  # Khong dat khoa truc tiep o day. Dat bien moi truong truoc khi chay:
+  #   TMDB_ACCESS_TOKEN  token doc v4  (uu tien)
+  #   TMDB_API_KEY       khoa API v3
+  # Thieu ca hai thi cac endpoint TMDB tra 503 TMDB_NOT_CONFIGURED,
+  # rieng endpoint xuat NFO van chay bang du lieu cua nguon phim.
+  tmdb:
+    # De trong TMDB_BASE_URL thi goi thang TMDB. ISP chan api.themoviedb.org (SNI/DPI)
+    # thi tro qua Cloudflare Worker proxy - xem tmdb-proxy/README.md.
+    base-url: ${TMDB_BASE_URL:https://api.themoviedb.org/3}
+    image-base-url: ${TMDB_IMAGE_BASE_URL:https://image.tmdb.org/t/p}
+    language: vi-VN
+    access-token: ${TMDB_ACCESS_TOKEN:}
+    api-key: ${TMDB_API_KEY:}
+
+  # AniList: nguon metadata anime (GraphQL, hop phap, khong phat video).
+  # Khong can khoa - de trong la chay. Chi doi base-url neu can proxy.
+  anilist:
+    base-url: https://graphql.anilist.co
+
+  # Jikan (MyAnimeList): nguon metadata anime DU PHONG cho AniList. REST, khong khoa.
+  jikan:
+    base-url: https://api.jikan.moe/v4
+
+  # Kenh truyen hinh truc tiep (iptv-org - playlist cong khai, hop phap). Server chi
+  # phuc vu DANH SACH kenh; luong phat la cua dai/ben thu ba. De trong la dung mac dinh.
+  iptv:
+    base-url: https://iptv-org.github.io
+    vn-path: /iptv/countries/vn.m3u
+
+  # Kho phim rieng tren homelab (ZCloud - FastAPI + S3).
+  # Khong dat khoa truc tiep o day. Dat bien moi truong truoc khi chay:
+  #   ZCLOUD_API_KEY   khoa goi thang, gui qua header x-api-key  (uu tien)
+  #   ZCLOUD_PASSWORD  mat khau dang nhap, dung khi chua tao khoa
+  # Thieu ca hai thi nguon homelab tra ve rong, phan con lai cua API van chay.
+  zcloud:
+    base-url: http://192.168.100.169:8080
+    api-key: ${ZCLOUD_API_KEY:}
+    password: ${ZCLOUD_PASSWORD:}
+    # Thu muc goc chua phim trong kho. De rong nghia la quet ca kho.
+    prefix: ${ZCLOUD_PREFIX:}
+    presign-expiry: 6h
+    page-size: 1000
+
+  # Trang quan tri: them nguon phim luc dang chay.
+  # Khong dat khoa o day. Dat bien moi truong RAPPHIM_ADMIN_TOKEN truoc khi chay;
+  # thieu khoa thi phan sua doi tu tat, trang quan tri chi con xem duoc.
+  admin:
+    token: ${RAPPHIM_ADMIN_TOKEN:}
+    bootstrap-username: ${RAPPHIM_ADMIN_USERNAME:}
+    bootstrap-password: ${RAPPHIM_ADMIN_PASSWORD:}
+    sources-file: ${RAPPHIM_SOURCES_FILE:data/custom-sources.json}
+    connect-timeout: 5s
+    read-timeout: 20s
+
+  # Ha tang phan he Phim 18+ (/phim18): co lap, mac dinh TAT de khong anh huong site chinh.
+  adult:
+    infra-enabled: ${RAPPHIM_ADULT_INFRA_ENABLED:false}
+    gate-secret: ${ADULT_GATE_SECRET:}
+    kyc-encryption-key: ${ADULT_KYC_ENCRYPTION_KEY:}
+    worker-shared-secret: ${WORKER_SHARED_SECRET:}
+    neutral-exit-url: ${ADULT_NEUTRAL_EXIT_URL:/phimhay}
+    postgres:
+      url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/rapphim_adult}
+      username: ${POSTGRES_USER:rapphim}
+      password: ${POSTGRES_PASSWORD:}
+      max-pool-size: 10
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+    r2:
+      endpoint: ${ADULT_R2_ENDPOINT:${SHORT_DRAMA_R2_ENDPOINT:}}
+      bucket: ${ADULT_R2_BUCKET:${SHORT_DRAMA_R2_BUCKET:helloworld}}
+      public-domain: ${ADULT_R2_PUBLIC_DOMAIN:}
+      access-key-id: ${ADULT_R2_ACCESS_KEY:${SHORT_DRAMA_R2_ACCESS_KEY_ID:}}
+      secret-access-key: ${ADULT_R2_SECRET_KEY:${SHORT_DRAMA_R2_SECRET_ACCESS_KEY:}}
+      private-prefix: adult-private
+      kyc-prefix: adult-kyc
+      public-prefix: adult-public
+      hls-segment-ext: ${ADULT_HLS_SEGMENT_EXT:jpg}
+      hls-segment-seconds: ${ADULT_HLS_SEGMENT_SECONDS:2}
+      hls-target-height: ${ADULT_HLS_TARGET_HEIGHT:1080}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+    display-request-duration: true
+    doc-expansion: none
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,caches,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.rapphim.warehouse: INFO

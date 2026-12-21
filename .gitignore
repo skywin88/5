@@ -1,0 +1,43 @@
+# Build output
+backend/target/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+
+# Dependencies
+node_modules/
+
+# Bien moi truong cuc bo
+.env
+.env.local
+.env*.local
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# He dieu hanh
+Thumbs.db
+.DS_Store
+
+# Log
+*.log
+npm-debug.log*
+
+# Bo dung ebook trong docs/ebook
+__pycache__/
+*.pyc
+
+# Thu muc du lieu runtime (audit/settings/custom-sources) - sinh khi chay, khong commit
+data/
+
+# Next.js dev tu sinh (generate-agent-files), khong phai nguon
+/frontend/AGENTS.md
+/frontend/CLAUDE.md
+
+# Knowledge graph cuc bo cua graphify (17MB+, hook tu rebuild)
+graphify-out/
